@@ -2,6 +2,8 @@ package com.example.zereiodia.view
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -13,8 +15,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.zereiodia.viewmodel.StatisticsUiState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatisticsScreen(uiState: StatisticsUiState) {
+fun StatisticsScreen(
+    uiState: StatisticsUiState,
+    onBackClick: () -> Unit = {}
+) {
 
     val isDark = isSystemInDarkTheme()
     val backgroundColor = if (isDark) Color(0xFF121212) else Color.White
@@ -23,25 +29,40 @@ fun StatisticsScreen(uiState: StatisticsUiState) {
     val primaryContainerColor = if (isDark) Color(0xFF702B3E) else Color(0xFFFCE4EC)
     val onPrimaryContainerColor = if (isDark) Color(0xFFFFD9E2) else Color(0xFF880E4F)
 
-    Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .systemBarsPadding(),
-        color = backgroundColor
-    ) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Dashboard de Produtividade",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = primaryColor
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Voltar",
+                            tint = primaryColor
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = backgroundColor
+                )
+            )
+        },
+        containerColor = backgroundColor
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(innerPadding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Dashboard de Produtividade",
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold,
-                color = primaryColor
-            )
-
             // Card para exibir Taxa de Conclusão Diária com a data atual
             Card(
                 modifier = Modifier.fillMaxWidth(),

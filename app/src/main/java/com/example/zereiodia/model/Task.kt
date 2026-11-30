@@ -8,6 +8,7 @@ data class Task(
 
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
+    val remoteId: String? = null,
     val title: String,
     val isDone: Boolean = false,
     val dueDate: String? = null,

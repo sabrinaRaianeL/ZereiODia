@@ -1,12 +1,11 @@
 package com.example.zereiodia.viewmodel
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.zereiodia.data.TaskRepository
 import com.example.zereiodia.data.UserPreferencesRepository
 import com.example.zereiodia.model.Task
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -16,6 +15,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TodoViewModel (private val repository: TaskRepository, private val preferencesRepository: UserPreferencesRepository) : ViewModel() {
 
     val sortOrder = preferencesRepository.sortOrderFlow
@@ -31,6 +31,16 @@ class TodoViewModel (private val repository: TaskRepository, private val prefere
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
     )
+
+    init {
+        syncFromRemote()
+    }
+
+    fun syncFromRemote() {
+        viewModelScope.launch {
+            repository.syncTasksFromRemote()
+        }
+    }
 
     fun updateSortOrder(newOrder: String) {
         viewModelScope.launch {

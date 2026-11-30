@@ -31,7 +31,10 @@ class StatisticsFragment : Fragment() {
             setContent {
                 val uiState by viewModel.uiState.collectAsState()
 
-                StatisticsScreen(uiState = uiState)
+                StatisticsScreen(
+                    uiState = uiState,
+                    onBackClick = { requireActivity().onBackPressedDispatcher.onBackPressed() }
+                )
             }
         }
     }

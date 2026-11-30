@@ -31,15 +31,15 @@ interface TaskDao {
     @Delete
     suspend fun deleteTask(task: Task)
 
-    // Queries para a tela do dashboard (agora refletem apenas a data atual)
+    // Queries para a tela do dashboard (refletem a data atual e tarefas ativas)
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE dueDate = :date")
+    @Query("SELECT COUNT(*) FROM tasks WHERE (isDone = 1 AND (completedDate = :date OR dueDate = :date)) OR (isDone = 0 AND (dueDate = :date OR dueDate IS NULL))")
     fun getTotalTasksCount(date: String): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE isDone = 1 AND dueDate = :date")
+    @Query("SELECT COUNT(*) FROM tasks WHERE isDone = 1 AND (completedDate = :date OR dueDate = :date)")
     fun getCompletedTasksCount(date: String): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM tasks WHERE isDone = 0 AND dueDate = :date")
+    @Query("SELECT COUNT(*) FROM tasks WHERE isDone = 0 AND (dueDate = :date OR dueDate IS NULL)")
     fun getPendingTasksCount(date: String): Flow<Int>
 
     // Querie para o streak

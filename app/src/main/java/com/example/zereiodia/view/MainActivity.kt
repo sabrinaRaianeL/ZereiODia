@@ -83,8 +83,9 @@ class MainActivity : AppCompatActivity() {
                 viewModel.addTask(text, selectedDueDate)
                 binding.etTaskTitle.text?.clear() // limpa o campo depois de digitar
 
-                // Reseta a data selecionada para a próxima tarefa
+                // Reseta a data selecionada e a mensagem de apoio para a próxima tarefa
                 selectedDueDate = null
+                binding.tilTaskInput.helperText = null
             }
         }
 
@@ -160,7 +161,9 @@ class MainActivity : AppCompatActivity() {
                 timeZone = TimeZone.getTimeZone("UTC")
             }
 
-            selectedDueDate = formatter.format(Date(selection))
+            val formattedDate = formatter.format(Date(selection))
+            selectedDueDate = formattedDate
+            binding.tilTaskInput.helperText = getString(R.string.task_due_date, formattedDate)
         }
 
         datePicker.show(supportFragmentManager, "DATE_PICKER")

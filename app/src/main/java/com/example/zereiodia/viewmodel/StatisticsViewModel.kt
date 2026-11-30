@@ -3,9 +3,11 @@ package com.example.zereiodia.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.zereiodia.data.TaskRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -21,35 +23,39 @@ data class StatisticsUiState(
     val currentStreak: Int = 0
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class StatisticsViewModel (private val repository: TaskRepository) : ViewModel() {
 
-    private val todayFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
-    val uiState: StateFlow<StatisticsUiState> = combine (
-        repository.getTotalTasksCount(todayFormatted),
-        repository.getCompletedTasksCount(todayFormatted),
-        repository.getPendingTasksCount(todayFormatted),
-        repository.getDistinctCompletionDates()
-    ) { total, completed, pending, completionDates ->
-        val percentage = if (total > 0) {
-            completed.toFloat() / total.toFloat() * 100
-        } else {
-            0f
+    private fun getTodayDate(): String = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+
+    val uiState: StateFlow<StatisticsUiState> = repository.getDistinctCompletionDates().flatMapLatest { completionDates ->
+        val today = getTodayDate()
+        combine(
+            repository.getTotalTasksCount(today),
+            repository.getCompletedTasksCount(today),
+            repository.getPendingTasksCount(today)
+        ) { total, completed, pending ->
+            val percentage = if (total > 0) {
+                completed.toFloat() / total.toFloat() * 100
+            } else {
+                0f
+            }
+
+            val streak = calculateStreak(completionDates)
+
+            StatisticsUiState(
+                totalTasks = total,
+                completedTasks = completed,
+                pendingTasks = pending,
+                completionPercentage = percentage,
+                currentDate = today,
+                currentStreak = streak
+            )
         }
-
-        val streak = calculateStreak(completionDates)
-
-        StatisticsUiState(
-            totalTasks = total,
-            completedTasks = completed,
-            pendingTasks = pending,
-            completionPercentage = percentage,
-            currentDate = todayFormatted,
-            currentStreak = streak
-        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = StatisticsUiState(currentDate = todayFormatted)
+        initialValue = StatisticsUiState(currentDate = getTodayDate())
     )
 
     private fun calculateStreak(dates: List<String>): Int {

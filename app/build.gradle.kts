@@ -78,6 +78,11 @@ dependencies {
     // Ferramentas de Preview
     debugImplementation(libs.androidx.compose.ui.tooling)
 
+    // Networking (Retrofit & OkHttp)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp.logging.interceptor)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

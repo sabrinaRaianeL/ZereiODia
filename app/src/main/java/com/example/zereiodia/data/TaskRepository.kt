@@ -34,23 +34,28 @@ class TaskRepository(
         return taskDao.getDistinctCompletionDates()
     }
 
-    // HTTP GET: Sincroniza tarefas do servidor com o banco local
+    // HTTP GET: Sincroniza tarefas do servidor com o banco local sem duplicar
     suspend fun syncTasksFromRemote() {
         runCatching {
             val remoteTasks = apiService.getTasks()
             remoteTasks.forEach { dto ->
-                taskDao.insertTask(dto.toTask())
+                val existing = dto.id?.let { taskDao.getTaskByRemoteId(it) }
+                if (existing == null) {
+                    taskDao.insertTask(dto.toTask())
+                } else {
+                    taskDao.updateTask(dto.toTask().copy(id = existing.id))
+                }
             }
         }
     }
 
-    // HTTP POST: Insere a tarefa no banco local e envia para a API REST
+    // HTTP POST: Insere a tarefa no banco local, captura o ID gerado e vincula ao remoteId da API
     suspend fun insert(task: Task) {
-        taskDao.insertTask(task)
+        val localId = taskDao.insertTask(task)
         runCatching {
             val createdDto = apiService.createTask(task.toTaskDto())
             if (createdDto.id != null) {
-                taskDao.updateTask(task.copy(remoteId = createdDto.id))
+                taskDao.updateTask(task.copy(id = localId, remoteId = createdDto.id))
             }
         }
     }
@@ -79,8 +84,8 @@ class TaskRepository(
         remoteId = id,
         title = title,
         isDone = isDone,
-        dueDate = dueDate,
-        completedDate = completedDate
+        dueDate = dueDate?.takeIf { it.contains("/") },
+        completedDate = completedDate?.takeIf { it.contains("/") }
     )
 
     private fun Task.toTaskDto(): TaskDto = TaskDto(

@@ -20,6 +20,8 @@ import com.example.zereiodia.databinding.ActivityMainBinding
 import com.example.zereiodia.model.Task
 import com.example.zereiodia.viewmodel.TodoViewModel
 import com.example.zereiodia.viewmodel.TodoViewModelFactory
+import com.google.android.material.datepicker.CalendarConstraints
+import com.google.android.material.datepicker.DateValidatorPointForward
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -152,8 +154,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDatePicker() {
+        val constraints = CalendarConstraints.Builder()
+            .setValidator(DateValidatorPointForward.from(MaterialDatePicker.todayInUtcMilliseconds()))
+            .build()
+
         val datePicker = MaterialDatePicker.Builder.datePicker()
             .setTitleText(getString(R.string.date_picker_title))
+            .setCalendarConstraints(constraints)
             .build()
 
         datePicker.addOnPositiveButtonClickListener { selection ->

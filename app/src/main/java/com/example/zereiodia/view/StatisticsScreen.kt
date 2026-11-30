@@ -2,6 +2,8 @@ package com.example.zereiodia.view
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -60,10 +62,11 @@ fun StatisticsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Card para exibir Taxa de Conclusão Diária com a data atual
+            // 1. Card para exibir Taxa de Conclusão Diária com a data atual
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -91,7 +94,7 @@ fun StatisticsScreen(
                 }
             }
 
-            // Cards de contagem de tasks do dia (Total, Concluídas, Pendentes)
+            // 2. Cards de contagem de tasks do dia (Total, Concluídas, Pendentes)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -119,7 +122,13 @@ fun StatisticsScreen(
                 )
             }
 
-            // Card para exibir o Streak
+            // 3. Card de ilustração dinâmica carregada via Coil
+            DailyIllustrationCard(
+                completionRate = uiState.completionPercentage.toInt(),
+                totalTasks = uiState.totalTasks
+            )
+
+            // 4. Card para exibir o Streak
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(

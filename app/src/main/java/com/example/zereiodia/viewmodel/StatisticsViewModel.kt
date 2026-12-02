@@ -14,6 +14,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+// Classe de estado da tela de estatísticas
 data class StatisticsUiState(
     val totalTasks: Int = 0,
     val completedTasks: Int = 0,
@@ -26,8 +27,10 @@ data class StatisticsUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatisticsViewModel (private val repository: TaskRepository) : ViewModel() {
 
+    // Obtém a data atual
     private fun getTodayDate(): String = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
 
+    // Flow das estatísticas
     val uiState: StateFlow<StatisticsUiState> = repository.getDistinctCompletionDates().flatMapLatest { completionDates ->
         val today = getTodayDate()
         combine(
@@ -43,6 +46,7 @@ class StatisticsViewModel (private val repository: TaskRepository) : ViewModel()
 
             val streak = calculateStreak(completionDates)
 
+            // Atualiza o estado da tela com as estatísticas
             StatisticsUiState(
                 totalTasks = total,
                 completedTasks = completed,
@@ -61,6 +65,7 @@ class StatisticsViewModel (private val repository: TaskRepository) : ViewModel()
     private fun calculateStreak(dates: List<String>): Int {
         if (dates.isEmpty()) return 0
 
+        // Formata a data
         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         val calendar = Calendar.getInstance()
         val dateSet = dates.toSet()
@@ -80,6 +85,7 @@ class StatisticsViewModel (private val repository: TaskRepository) : ViewModel()
             }
         }
 
+        // Calcula o Streak
         var currentStreak = 0
         while (dateSet.contains(checkDateStr)) {
             currentStreak++

@@ -66,7 +66,7 @@ fun StatisticsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Card para exibir Taxa de Conclusão Diária com a data atual
+            // Card para exibir Taxa de Conclusão Diária com a data atual
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -94,7 +94,7 @@ fun StatisticsScreen(
                 }
             }
 
-            // 2. Cards de contagem de tasks do dia (Total, Concluídas, Pendentes)
+            // Cards de contagem de tasks do dia (Total, Concluídas, Pendentes)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -122,13 +122,13 @@ fun StatisticsScreen(
                 )
             }
 
-            // 3. Card de ilustração dinâmica carregada via Coil
+            // Card de ilustração dinâmica carregada via Coil
             DailyIllustrationCard(
                 completionRate = uiState.completionPercentage.toInt(),
                 totalTasks = uiState.totalTasks
             )
 
-            // 4. Card para exibir o Streak
+            // Card para exibir o Streak
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(

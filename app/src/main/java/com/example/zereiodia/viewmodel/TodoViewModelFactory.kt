@@ -10,6 +10,7 @@ class TodoViewModelFactory (
     private val preferencesRepository: UserPreferencesRepository
 ) : ViewModelProvider.Factory {
 
+    // Cria o ViewModel
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TodoViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")

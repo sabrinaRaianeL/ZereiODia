@@ -9,6 +9,7 @@
     <string name="dialog_confirm">Excluir</string>
     <string name="dialog_cancel">Cancelar</string>
 
+    <!-- Botão de escolher data limite -->
     <string name="btn_select_date">Data limite</string>
     <string name="date_picker_title">Selecione a data limite para realização da tarefa</string>
     <string name="task_due_date">Data limite: %1$s</string>

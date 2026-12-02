@@ -16,17 +16,21 @@ import com.example.zereiodia.viewmodel.StatisticsViewModelFactory
 
 class StatisticsFragment : Fragment() {
 
+    // Inicialização do ViewModel
     private val viewModel: StatisticsViewModel by viewModels {
         val database = AppDatabase.getDatabase(requireContext())
         val repository = TaskRepository(database.taskDao())
         StatisticsViewModelFactory(repository)
     }
 
+    // Cria a visualização do Compose
     override fun onCreateView (
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+
+        // Infla o layout usando Compose
         return ComposeView(requireContext()).apply {
             setContent {
                 val uiState by viewModel.uiState.collectAsState()

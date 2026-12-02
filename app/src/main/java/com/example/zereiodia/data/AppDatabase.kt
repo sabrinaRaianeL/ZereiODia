@@ -13,6 +13,7 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
 
+        // Singleton para evitar que várias instâncias do banco de dados sejam abertas ao mesmo tempo
         @Volatile
         private var INSTANCE: AppDatabase? = null
 

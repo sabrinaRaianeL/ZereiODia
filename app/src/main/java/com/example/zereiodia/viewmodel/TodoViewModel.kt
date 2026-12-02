@@ -20,6 +20,7 @@ class TodoViewModel (private val repository: TaskRepository, private val prefere
 
     val sortOrder = preferencesRepository.sortOrderFlow
 
+    // Flow das tarefas ordenadas
     val tasks: StateFlow<List<Task>> = sortOrder.flatMapLatest {
         order -> when (order) {
             "TITLE" -> repository.allTasksByTitle
@@ -32,16 +33,19 @@ class TodoViewModel (private val repository: TaskRepository, private val prefere
         initialValue = emptyList()
     )
 
+    // Inicializa a sincronização com a API
     init {
         syncFromRemote()
     }
 
+    // Sincroniza as tarefas com a API
     fun syncFromRemote() {
         viewModelScope.launch {
             repository.syncTasksFromRemote()
         }
     }
 
+    // Atualiza a ordem das tarefas
     fun updateSortOrder(newOrder: String) {
         viewModelScope.launch {
             preferencesRepository.saveSortOrder(newOrder)
@@ -60,6 +64,7 @@ class TodoViewModel (private val repository: TaskRepository, private val prefere
         }
     }
 
+    // Atualiza a tarefa
     fun toggleTask(task: Task) {
         viewModelScope.launch {
             val todayFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())

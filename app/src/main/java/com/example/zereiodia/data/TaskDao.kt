@@ -25,9 +25,11 @@ interface TaskDao {
         substr(dueDate, 1, 2) ASC """)
     fun getAllTasksByDueDate(): Flow<List<Task>>
 
+    // Busca no banco local pelo ID da nuvem: usada na sincronização com a API (GET) para evitar duplicadas
     @Query("SELECT * FROM tasks WHERE remoteId = :remoteId LIMIT 1")
     suspend fun getTaskByRemoteId(remoteId: String): Task?
 
+    // Operações de CRUD no banco local Room (usadas pelo app e pela sincronização com a API)
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTask(task: Task): Long
 
